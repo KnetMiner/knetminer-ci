@@ -1,9 +1,12 @@
 # Revision History
 
-*This file was last reviewed on 2026-06-02.* **Please, keep this note updated.**
+*This file was last reviewed on 2026-12-01.* **Please, keep this note updated.**
 
-## 1.2.1-SNAPSHOT
-* Current dev version
+## 1.2.2 (unreleased)
+
+
+## 1.2.1
+* Fix: `stage_build()` commits `poetry.lock` changes, if any
 
 
 ## 1.2
