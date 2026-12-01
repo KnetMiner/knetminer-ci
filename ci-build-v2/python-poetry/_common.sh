@@ -34,6 +34,14 @@ function stage_build
 	poetry $CI_POETRY_DEFAULT_ARGS lock
 	poetry $CI_POETRY_DEFAULT_ARGS sync
 
+	# Commit the lock changes, if any
+	if ! git diff --name-only --exit-code poetry.lock; then
+		printf "== Committing the poetry.lock changes\n"
+		git add poetry.lock
+		git commit -m "build: upgrade poetry.lock changes (by the CI script)"
+		export CI_NEEDS_PUSH=true
+	fi
+
 	printf "== Tests\n"
 	poetry $CI_POETRY_DEFAULT_ARGS run pytest --durations=0
 }
