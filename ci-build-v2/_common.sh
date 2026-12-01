@@ -183,7 +183,7 @@ function stage_remote_git_update
 	printf "== Pushing changes to github\n"
 	
 	# TODO: Is --force still neded? Requires testing, maybe it messes up with the assigned release tag
-  git push --force --tags origin HEAD:"$CI_GIT_BRANCH"
+  git push --tags origin HEAD:"$CI_GIT_BRANCH"
 }
 
 
