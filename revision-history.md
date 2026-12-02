@@ -6,7 +6,14 @@
 
 
 ## 1.2.1
-* Fix: `stage_build()` commits `poetry.lock` changes, if any
+* Experimental download page utilities
+
+### Bugfixes
+* `stage_build()` commits `poetry.lock` changes, if any
+* Dangerous `git push --force` removed from the common workflow (`#3f36ad5e`)
+* Correct set up for the GHA github token (`#1dca74af9`)
+* Bad installation path (`#3d02e9f0`)
+* Types in the GH workflows (`#97f576a`)
 
 
 ## 1.2
