@@ -332,7 +332,9 @@ EOT
 # (eg a binary repo, a test server).
 # 
 # The default implementation of this function just checks " $DEPLOY_BRANCHES " =~ " $CI_GIT_BRANCH "
-# 
+# TODO: this is rather basic, we would like to be able to specify an array of REs and match
+# the current branch, eg, CI_DEPLOY_BRANCHES=("main", "master" "release/[0-9\.]+")
+#
 function is_deploy_mode
 {
 	[[ " $CI_DEPLOY_BRANCHES " =~ " $CI_GIT_BRANCH " ]] 
