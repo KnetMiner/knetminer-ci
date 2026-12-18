@@ -1,8 +1,12 @@
 # Revision History
 
-*This file was last reviewed on 2026-12-01.* **Please, keep this note updated.**
+*This file was last reviewed on 2026-12-18.* **Please, keep this note updated.**
 
-## 1.2.2 (unreleased)
+## 1.3.1 (unreleased)
+
+
+## 1.3
+* Support for the Spotless Java tool added
 
 
 ## 1.2.1
