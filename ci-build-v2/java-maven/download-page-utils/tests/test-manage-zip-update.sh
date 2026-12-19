@@ -5,7 +5,7 @@ set -e -o pipefail
 # required, as with the rest of this repo's scripts).
 #
 cd "$(dirname "${BASH_SOURCE[0]}")"
-source ../download-page-utils.sh
+source ./_utils.sh
 
 url_base="https://artifactory.knetminer.com/#/public"
 group_id="uk.ac.rothamsted.kg"
@@ -36,17 +36,17 @@ function test_manage_zip_update_no_tracking_file
 	&& update_status=0 || update_status=$?
 
 	if [[ "$update_status" != 0 ]]; then
-		echo "FAIL (no tracking file): manage_zip_update() exited with $update_status, expected 0" >&2
+		printf "${FAIL_PREFIX}(no tracking file): manage_zip_update() exited with %s, expected 0\n" "$update_status" >&2
 		exit 1
 	fi
 
 	if [[ ! -s "$track_file" ]]; then
-		echo "FAIL (no tracking file): tracking file '$track_file' wasn't created" >&2
+		printf "${FAIL_PREFIX}(no tracking file): tracking file '%s' wasn't created\n" "$track_file" >&2
 		exit 1
 	fi
 
 	if [[ ! -f "$target_dir/$package_marker_file" ]]; then
-		echo "FAIL (no tracking file): target dir '$target_dir' doesn't contain expected '$package_marker_file'" >&2
+		printf "${FAIL_PREFIX}(no tracking file): target dir '%s' doesn't contain expected '%s'\n" "$target_dir" "$package_marker_file" >&2
 		exit 1
 	fi
 
@@ -74,25 +74,25 @@ function test_manage_zip_update_with_tracking_file
 	&& update_status=0 || update_status=$?
 
 	if [[ "$update_status" != 0 ]]; then
-		echo "FAIL (with tracking file): manage_zip_update() exited with $update_status, expected 0" >&2
+		printf "${FAIL_PREFIX}(with tracking file): manage_zip_update() exited with %s, expected 0\n" "$update_status" >&2
 		exit 1
 	fi
 
 	# Verify the tracking file changed
 	new_track_content="$(cat "$track_file")"
 	if [[ "$new_track_content" != "$version" ]]; then
-		echo "FAIL (with tracking file): tracking file content is '$new_track_content', expected '$version'" >&2
+		printf "${FAIL_PREFIX}(with tracking file): tracking file content is '%s', expected '%s'\n" "$new_track_content" "$version" >&2
 		exit 1
 	fi
 
 	# Verify the target directory is no longer empty, and doesn't contain the old marker
 	if [[ -f "$target_dir/old-marker" ]]; then
-		echo "FAIL (with tracking file): target dir '$target_dir' still contains the stale 'old-marker' file" >&2
+		printf "${FAIL_PREFIX}(with tracking file): target dir '%s' still contains the stale 'old-marker' file\n" "$target_dir" >&2
 		exit 1
 	fi
 
 	if [[ ! -f "$target_dir/$package_marker_file" ]]; then
-		echo "FAIL (with tracking file): target dir '$target_dir' doesn't contain expected '$package_marker_file'" >&2
+		printf "${FAIL_PREFIX}(with tracking file): target dir '%s' doesn't contain expected '%s'\n" "$target_dir" "$package_marker_file" >&2
 		exit 1
 	fi
 
@@ -121,26 +121,26 @@ function test_manage_zip_update_no_update_needed
 	&& update_status=0 || update_status=$?
 
 	if [[ "$update_status" != 3 ]]; then
-		echo "FAIL (no update needed): manage_zip_update() exited with $update_status, expected 3" >&2
+		printf "${FAIL_PREFIX}(no update needed): manage_zip_update() exited with %s, expected 3\n" "$update_status" >&2
 		exit 1
 	fi
 
 	# Verify the tracking file did not change
 	track_content="$(cat "$track_file")"
 	if [[ "$track_content" != "$version" ]]; then
-		echo "FAIL (no update needed): tracking file content changed to '$track_content', expected unchanged '$version'" >&2
+		printf "${FAIL_PREFIX}(no update needed): tracking file content changed to '%s', expected unchanged '%s'\n" "$track_content" "$version" >&2
 		exit 1
 	fi
 
 	# Verify the target directory still contains the foo file, and nothing else
 	if [[ ! -f "$target_dir/foo" ]]; then
-		echo "FAIL (no update needed): target dir '$target_dir' no longer contains 'foo'" >&2
+		printf "${FAIL_PREFIX}(no update needed): target dir '%s' no longer contains 'foo'\n" "$target_dir" >&2
 		exit 1
 	fi
 
 	target_contents="$(ls -A "$target_dir")"
 	if [[ "$target_contents" != "foo" ]]; then
-		echo "FAIL (no update needed): target dir '$target_dir' was modified, contains: $target_contents" >&2
+		printf "${FAIL_PREFIX}(no update needed): target dir '%s' was modified, contains: %s\n" "$target_dir" "$target_contents" >&2
 		exit 1
 	fi
 
@@ -152,4 +152,4 @@ test_manage_zip_update_no_tracking_file
 test_manage_zip_update_with_tracking_file
 test_manage_zip_update_no_update_needed
 
-printf "\nHORRAY! All tests passed.\n"
+printf "\n${PASS_PREFIX}Test completed successfully.\n"

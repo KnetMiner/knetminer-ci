@@ -5,13 +5,14 @@ set -e -o pipefail
 # required, as with the rest of this repo's scripts).
 #
 cd "$(dirname "${BASH_SOURCE[0]}")"
-source ../download-page-utils.sh
+source ./_utils.sh
 
 url_base="https://artifactory.knetminer.com/#/public"
 group_id="uk.ac.rothamsted.kg"
 artifact_id="rdf2neo-cli"
 
 fail_count=0
+
 
 function assert_match
 {
@@ -20,9 +21,9 @@ function assert_match
 	pattern="$3"
 
 	if [[ "$value" =~ $pattern ]]; then
-		printf "|== PASS: %s ('%s')\n" "$description" "$value"
+		printf "${PASS_PREFIX}%s ('%s')\n" "$description" "$value"
 	else
-		printf "|== FAIL: %s: '%s' doesn't match '%s'\n" "$description" "$value" "$pattern"
+		printf "${FAIL_PREFIX}%s: '%s' doesn't match '%s'\n" "$description" "$value" "$pattern"
 		fail_count=$((fail_count + 1))
 	fi
 }
@@ -34,10 +35,10 @@ function assert_no_match
 	pattern="$3"
 
 	if [[ "$value" =~ $pattern ]]; then
-		printf "|== FAIL: %s: '%s' unexpectedly matches '%s'\n" "$description" "$value" "$pattern"
+		printf "${FAIL_PREFIX}%s: '%s' unexpectedly matches '%s'\n" "$description" "$value" "$pattern"
 		fail_count=$((fail_count + 1))
 	else
-		printf "|== PASS: %s ('%s')\n" "$description" "$value"
+		printf "${PASS_PREFIX}%s ('%s')\n" "$description" "$value"
 	fi
 }
 
@@ -47,9 +48,9 @@ function assert_downloadable
 	url="$2"
 
 	if curl --head --fail --silent "$url" > /dev/null; then
-		printf "|== PASS: %s is downloadable ('%s')\n" "$description" "$url"
+		printf "${PASS_PREFIX}%s is downloadable ('%s')\n" "$description" "$url"
 	else
-		printf "|== FAIL: %s is NOT downloadable ('%s')\n" "$description" "$url"
+		printf "${FAIL_PREFIX}%s is NOT downloadable ('%s')\n" "$description" "$url"
 		fail_count=$((fail_count + 1))
 	fi
 }
@@ -79,9 +80,16 @@ central_url="$(get_download_url_from_maven https://repo1.maven.org/maven2 \
 assert_match "download URL (Maven Central)" "$central_url" '^https://repo1\.maven\.org/maven2/org/springframework/boot/spring-boot-starter-web/[^/]+/spring-boot-starter-web-[^/]+\.jar$'
 assert_downloadable "download URL (Maven Central)" "$central_url"
 
+# get_download_url_from_maven() with a classifier (snapshot). The Ondex installer is deployed 
+# as a zip with the 'packaged-distro' classifier. We use the Ondex repo, since, at the moment, 
+# the public repo doesn't serve its zips.
+classifier_url="$(get_download_url_from_maven "https://artifactory.knetminer.com/#/ondex" net.sourceforge.ondex.apps installer zip false packaged-distro)"
+assert_match "download URL (classifier)" "$classifier_url" '-[0-9]{8}\.[0-9]{6}-[0-9]+-packaged-distro\.zip$'
+assert_downloadable "download URL (classifier)" "$classifier_url"
+
 if [[ "$fail_count" -gt 0 ]]; then
-	printf "\n|==== %d test(s) FAILED\n" "$fail_count" >&2
+	printf "\n|==== %d test(s) ${ESC_RED}FAILED${ESC_RESET}\n" "$fail_count" >&2
 	exit 1
 fi
 
-printf "\n|==== All tests PASSED\n"
+printf "\n|==== All tests ${ESC_RED}PASSED${ESC_RESET}\n"

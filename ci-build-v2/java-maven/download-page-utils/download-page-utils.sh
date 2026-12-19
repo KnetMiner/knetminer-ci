@@ -69,6 +69,11 @@ function get_latest_version_from_maven
 
 # Calls get_latest_version_from_maven() and returns the full download URL for the latest version
 # of an artifact.
+#
+# The optional 6th parameter is a Maven classifier (eg, packaged-distro), for artifacts
+# deployed with it, eg, my-app-1.0-packaged-distro.zip. When it's omitted or empty, the
+# artifact without a classifier is picked.
+#
 function get_download_url_from_maven
 {
 	url_base="$1"
@@ -76,6 +81,7 @@ function get_download_url_from_maven
 	artifact_id="$3"
 	extension="${4:-zip}"
 	want_stable_release="${5:-false}"
+	classifier="${6:-}"
 
 	url_base="${url_base%/}"
 	url_base="${url_base//#\//}"
@@ -85,13 +91,18 @@ function get_download_url_from_maven
 
 	if [[ "$version" == *-SNAPSHOT ]]; then
 		version_metadata_url="$url_base/$group_path/$artifact_id/$version/maven-metadata.xml"
-		xpath="string(//snapshotVersions/snapshotVersion[extension='$extension'][not(classifier)][1]/value)"
+		if [[ -z "$classifier" ]]; then
+			classifier_filter="[not(classifier)]"
+		else
+			classifier_filter="[classifier='$classifier']"
+		fi
+		xpath="string(//snapshotVersions/snapshotVersion[extension='$extension']${classifier_filter}[1]/value)"
 		file_version="$(get_maven_metadata_field "$version_metadata_url" "$xpath")"
 	else
 		file_version="$version"
 	fi
 
-	echo "$url_base/$group_path/$artifact_id/$version/$artifact_id-$file_version.$extension"
+	echo "$url_base/$group_path/$artifact_id/$version/$artifact_id-$file_version${classifier:+-$classifier}.$extension"
 }
 
 
@@ -104,7 +115,9 @@ function get_download_url_from_maven
 # The template (like a .md document) comes from the standard output and the output 
 # is written to the standard output. This allows for chaining multiple invocations
 # of this utility, when the template has multiple placeholders/URLs to be replaced.
-# 
+#
+# The optional 7th parameter is a Maven classifier, see get_download_url_from_maven().
+#
 function make_download_page
 {
 	# This is wrapped into ${}. Eg, if you give FOO_URL, then it will look for ${FOO_URL} in the template.
@@ -114,8 +127,9 @@ function make_download_page
 	artifact_id="$4"
 	extension="${5:-zip}"
 	want_stable_release="${6:-false}"
+	classifier="${7:-}"
 
-	download_url="$(get_download_url_from_maven "$url_base" "$group_id" "$artifact_id" "$extension" "$want_stable_release")"
+	download_url="$(get_download_url_from_maven "$url_base" "$group_id" "$artifact_id" "$extension" "$want_stable_release" "$classifier")"
 	sed "s|\${$placeholder}|$download_url|g"
 }
 

@@ -3,6 +3,7 @@
 *This file was last reviewed on 2026-12-18.* **Please, keep this note updated.**
 
 ## 1.3.1 (unreleased)
+* Download page utilities: support for Maven classifiers
 
 
 ## 1.3
