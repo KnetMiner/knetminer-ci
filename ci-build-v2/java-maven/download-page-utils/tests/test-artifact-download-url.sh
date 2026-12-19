@@ -92,4 +92,4 @@ if [[ "$fail_count" -gt 0 ]]; then
 	exit 1
 fi
 
-printf "\n|==== All tests ${ESC_RED}PASSED${ESC_RESET}\n"
+printf "\n${PASS_PREFIX}All tests passed\n"
